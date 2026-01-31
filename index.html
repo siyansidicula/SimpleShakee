@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SimpleShake - Create Proof</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563eb;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        textarea, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .result-box {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            border-left: 4px solid #2563eb;
+        }
+        .proof-id {
+            background: #1e293b;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .actions button {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+        }
+        .copy-btn { background: #10b981; }
+        .whatsapp-btn { background: #25d366; }
+        .new-btn { background: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SimpleShake</h1>
+        <p class="subtitle">Turn handshakes into permanent proof</p>
+        
+        <div class="input-group">
+            <label>Agreement Details</label>
+            <textarea id="agreement" placeholder="Example: Raj will pay Priya ₹5000 by 30th November 2024. No interest charged."></textarea>
+        </div>
+        
+        <div class="input-group">
+            <label>Your Phone Number</label>
+            <input type="tel" id="phone1" placeholder="+91 98765 43210">
+        </div>
+        
+        <div class="input-group">
+            <label>Other Person's Phone</label>
+            <input type="tel" id="phone2" placeholder="+91 98765 43211">
+        </div>
+        
+        <button onclick="createProof()">Create Permanent Proof</button>
+        
+        <div class="result-box" id="resultBox">
+            <h2 style="color: #059669">Proof Created!</h2>
+            
+            <div class="proof-id" id="proofId">Loading...</div>
+            
+            <p><strong>OTP for verification:</strong> <span id="otp" style="font-size: 24px; color: #dc2626">123456</span></p>
+            
+            <p><strong>Share this link:</strong></p>
+            <p id="proofLink" style="word-break: break-all; color: #2563eb;"></p>
+            
+            <div class="actions">
+                <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+                <button class="whatsapp-btn" onclick="shareWhatsApp()">WhatsApp</button>
+                <button class="new-btn" onclick="newProof()">New</button>
+            </div>
+            
+            <p style="font-size: 14px; color: #666; margin-top: 20px;">
+                <strong>How it works:</strong><br>
+                1. Share the link with the other person<br>
+                2. They enter the OTP to verify<br>
+                3. Both parties get permanent proof
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Generate unique ID
+        function generateProofId() {
+            const timestamp = Date.now().toString(36);
+            const random = Math.random().toString(36).substr(2, 6);
+            return 'SHK-' + timestamp + '-' + random;
+        }
+        
+        // Create proof
+        function createProof() {
+            const agreement = document.getElementById('agreement').value.trim();
+            const phone1 = document.getElementById('phone1').value.trim();
+            const phone2 = document.getElementById('phone2').value.trim();
+            
+            if (!agreement || !phone1 || !phone2) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            // Generate proof data
+            const proofId = generateProofId();
+            const otp = Math.floor(100000 + Math.random() * 900000);
+            const date = new Date().toISOString();
+            
+            // Create data object
+            const proofData = {
+                id: proofId,
+                agreement: agreement,
+                phone1: phone1,
+                phone2: phone2,
+                otp: otp,
+                date: date,
+                verified: false
+            };
+            
+            // Store in localStorage
+            localStorage.setItem(proofId, JSON.stringify(proofData));
+            
+            // Create shareable URL
+            const encodedData = btoa(encodeURIComponent(JSON.stringify(proofData)));
+            const proofUrl = window.location.href.replace('index.html', '') + 'proof.html#' + encodedData;
+            
+            // Display results
+            document.getElementById('proofId').textContent = proofId;
+            document.getElementById('otp').textContent = otp;
+            document.getElementById('proofLink').innerHTML = 
+                `<a href="${proofUrl}" target="_blank">${proofUrl}</a>`;
+            
+            // Show result box
+            document.getElementById('resultBox').style.display = 'block';
+            
+            // Scroll to result
+            document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+            
+            // Alert user
+            alert(`Proof created successfully!\n\nProof ID: ${proofId}\nOTP: ${otp}\n\nShare the link with the other person.`);
+        }
+        
+        // Copy link to clipboard
+        function copyLink() {
+            const link = document.querySelector('#proofLink a').href;
+            navigator.clipboard.writeText(link);
+            alert('Link copied to clipboard!');
+        }
+        
+        // Share on WhatsApp
+        function shareWhatsApp() {
+            const link = document.querySelector('#proofLink a').href;
+            const otp = document.getElementById('otp').textContent;
+            const text = `Our agreement proof: ${link}\nOTP for verification: ${otp}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+        
+        // Create new proof
+        function newProof() {
+            document.getElementById('agreement').value = '';
+            document.getElementById('phone1').value = '';
+            document.getElementById('phone2').value = '';
+            document.getElementById('resultBox').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

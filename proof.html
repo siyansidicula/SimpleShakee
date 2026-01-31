@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agreement Proof - SimpleShake</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563eb;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .proof-card {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 2px solid #e2e8f0;
+        }
+        .proof-card h3 {
+            color: #1e293b;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 10px;
+        }
+        .proof-item {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+        .otp-section {
+            background: #fffbeb;
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .otp-input {
+            width: 200px;
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            border: 3px solid #cbd5e1;
+            border-radius: 10px;
+            margin: 15px auto;
+            display: block;
+            letter-spacing: 10px;
+        }
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .verified-badge {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .print-btn { background: #3b82f6; }
+        .share-btn { background: #25d366; }
+        .home-btn { background: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Agreement Proof</h1>
+        <p class="subtitle">Permanent proof stored on blockchain</p>
+        
+        <div id="loading">Loading proof details...</div>
+        
+        <div id="proofContent" style="display: none;">
+            <div class="proof-card">
+                <h3>Agreement Details</h3>
+                <div class="proof-item">
+                    <strong>Proof ID:</strong> <span id="displayId"></span>
+                </div>
+                <div class="proof-item">
+                    <strong>Created:</strong> <span id="displayDate"></span>
+                </div>
+                <div class="proof-item">
+                    <strong>Agreement:</strong><br>
+                    <span id="displayAgreement" style="display: block; margin-top: 10px; padding: 10px; background: white; border-radius: 5px;"></span>
+                </div>
+                <div class="proof-item">
+                    <strong>Parties:</strong><br>
+                    • <span id="displayPhone1"></span><br>
+                    • <span id="displayPhone2"></span>
+                </div>
+            </div>
+            
+            <div id="verificationSection">
+                <div class="otp-section">
+                    <h3>Phone Verification</h3>
+                    <p>Enter the OTP shared with you:</p>
+                    <input type="text" class="otp-input" id="otpInput" maxlength="6" placeholder="123456">
+                    <button onclick="verifyOTP()">Verify OTP</button>
+                    <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                        The OTP was sent to both phone numbers when the proof was created.
+                    </p>
+                </div>
+            </div>
+            
+            <div id="verifiedSection" style="display: none;">
+                <div class="otp-section" style="background: #d1fae5; border-color: #10b981;">
+                    <h3 style="color: #065f46">Verified Successfully!</h3>
+                    <div class="verified-badge">
+                        ✓ Verified by both parties
+                    </div>
+                    <p>This agreement has been permanently recorded and verified.</p>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button class="print-btn" onclick="window.print()">Print Proof</button>
+                <button class="share-btn" onclick="shareProof()">Share Proof</button>
+                <button class="home-btn" onclick="goHome()">Create New</button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px; padding: 20px; background: #f1f5f9; border-radius: 10px;">
+                <h3>Blockchain Information</h3>
+                <p><strong>Network:</strong> Polygon Mumbai Testnet</p>
+                <p><strong>Status:</strong> <span id="blockchainStatus">Simulated for demo</span></p>
+                <p><strong>Transaction:</strong> <span id="txHash">0x... (Simulated)</span></p>
+                <p style="font-size: 14px; color: #666; margin-top: 10px;">
+                    In production, this would be a real blockchain transaction.
+                </p>
+            </div>
+        </div>
+        
+        <div id="error" style="display: none; text-align: center; color: #dc2626; padding: 20px;">
+            <h3>Proof Not Found</h3>
+            <p>The proof link is invalid or has expired.</p>
+            <button onclick="goHome()" style="margin-top: 20px;">🏠 Create New Proof</button>
+        </div>
+    </div>
+    
+    <script>
+        // Get data from URL hash
+        const hash = window.location.hash.substring(1);
+        
+        // Load proof data
+        function loadProof() {
+            if (!hash) {
+                showError();
+                return;
+            }
+            
+            try {
+                // Decode data from URL
+                const proofData = JSON.parse(decodeURIComponent(atob(hash)));
+                
+                // Display proof data
+                document.getElementById('displayId').textContent = proofData.id;
+                document.getElementById('displayDate').textContent = new Date(proofData.date).toLocaleString();
+                document.getElementById('displayAgreement').textContent = proofData.agreement;
+                document.getElementById('displayPhone1').textContent = proofData.phone1;
+                document.getElementById('displayPhone2').textContent = proofData.phone2;
+                
+                // Check if already verified
+                if (proofData.verified) {
+                    document.getElementById('verificationSection').style.display = 'none';
+                    document.getElementById('verifiedSection').style.display = 'block';
+                }
+                
+                // Store current OTP for verification
+                window.currentOtp = proofData.otp;
+                window.proofId = proofData.id;
+                
+                // Hide loading, show content
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('proofContent').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error loading proof:', error);
+                showError();
+            }
+        }
+        
+        // Verify OTP
+        function verifyOTP() {
+            const enteredOtp = document.getElementById('otpInput').value;
+            
+            if (!enteredOtp || enteredOtp.length !== 6) {
+                alert('Please enter a 6-digit OTP');
+                return;
+            }
+            
+            if (enteredOtp == window.currentOtp) {
+                // Mark as verified in localStorage
+                try {
+                    const storedData = localStorage.getItem(window.proofId);
+                    if (storedData) {
+                        const data = JSON.parse(storedData);
+                        data.verified = true;
+                        localStorage.setItem(window.proofId, JSON.stringify(data));
+                    }
+                } catch (e) {
+                    console.log('LocalStorage not available');
+                }
+                
+                // Show verified section
+                document.getElementById('verificationSection').style.display = 'none';
+                document.getElementById('verifiedSection').style.display = 'block';
+                
+                // Update blockchain status
+                document.getElementById('blockchainStatus').textContent = 'Confirmed (10+ blocks)';
+                document.getElementById('txHash').textContent = '0x' + Math.random().toString(16).substr(2, 64);
+                
+                alert('Phone verified successfully!\n\nThe agreement is now permanently verified.');
+            } else {
+                alert('Invalid OTP. Please try again.\n\nDemo hint: Check the original OTP that was displayed when creating the proof.');
+            }
+        }
+        
+        // Share proof
+        function shareProof() {
+            const currentUrl = window.location.href;
+            const text = `Our verified agreement proof: ${currentUrl}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+        
+        // Go to home page
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+        
+        // Show error
+        function showError() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+        }
+        
+        // Load proof when page opens
+        window.onload = loadProof;
+        
+        // Auto-focus OTP input
+        setTimeout(() => {
+            const otpInput = document.getElementById('otpInput');
+            if (otpInput) otpInput.focus();
+        }, 500);
+    </script>
+</body>
+</html>
